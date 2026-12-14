@@ -474,19 +474,19 @@ export default function Personalizador() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-        <div className="mb-8">
-          <h1 className="font-display text-5xl md:text-7xl leading-none tracking-tight">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <div className="mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-2">
+          <h1 className="font-display text-5xl md:text-6xl leading-none tracking-tight">
             DISEÑÁ TU <span className="text-zeus-red">PRENDA</span>
           </h1>
-          <p className="text-zinc-400 mt-3 max-w-2xl">
+          <p className="text-zinc-400 text-sm md:text-right max-w-md">
             Elegí la prenda y el color, subí tu logo y acomodalo como quieras, adelante y atrás.
           </p>
         </div>
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-6 lg:gap-8 items-start">
           {/* ---------- LIENZO ---------- */}
-          <section className="bg-black/60 border border-zinc-800 p-3 sm:p-5">
+          <section className="bg-black/60 border border-zinc-800 p-3 sm:p-4 lg:sticky lg:top-20">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="inline-flex border border-zinc-700">
                 {(['frente', 'espalda'] as Side[]).map((s) => (
@@ -515,7 +515,7 @@ export default function Personalizador() {
               <svg
                 ref={svgRef}
                 viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-                className="w-full h-auto max-h-[72vh] mx-auto block select-none"
+                className="w-full h-auto max-h-[calc(100vh-15rem)] min-h-[320px] mx-auto block select-none"
                 style={{ touchAction: 'none' }}
                 onPointerMove={onPointerMove}
                 onPointerUp={endDrag}

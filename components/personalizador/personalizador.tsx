@@ -290,6 +290,45 @@ export default function Personalizador() {
     updateLayer(selected.id, { ...patch, w, h } as Partial<Layer>)
   }
 
+  // Al cambiar de prenda, el diseño viaja a la nueva si esa todavía no tiene
+  // nada, acomodado a su zona de impresión.
+  const changeGarment = (g: GarmentId) => {
+    if (g === garment) return
+    setDesigns((d) => {
+      const target = { ...d[g] }
+      for (const s of ['frente', 'espalda'] as Side[]) {
+        if (target[s].length > 0 || d[garment][s].length === 0) continue
+        const a = GARMENTS[garment].printAreas[s]
+        const b = GARMENTS[g].printAreas[s]
+        const k = Math.min(b.w / a.w, b.h / a.h)
+        target[s] = d[garment][s].map((l) => ({
+          ...l,
+          id: newId(),
+          x: b.x + ((l.x - a.x) / a.w) * b.w,
+          y: b.y + ((l.y - a.y) / a.h) * b.h,
+          scale: l.scale * k,
+        }))
+      }
+      return { ...d, [g]: target }
+    })
+    setGarment(g)
+  }
+
+  // Mover con las flechas del teclado
+  const nudge = (e: React.KeyboardEvent, l: Layer) => {
+    const step = e.shiftKey ? 10 : 2
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const m = moves[e.key]
+    if (!m) return
+    e.preventDefault()
+    updateLayer(l.id, clampToArea(l.x + m[0], l.y + m[1], area))
+  }
+
   // ---------- arrastrar, escalar y rotar ----------
 
   const toSvgPoint = (e: React.PointerEvent | PointerEvent) => {
@@ -521,7 +560,7 @@ export default function Personalizador() {
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
                 onPointerDown={() => setSelectedId(null)}
-                role="img"
+                role="group"
                 aria-label={`${def.name} ${color.name}, ${side}`}
               >
                 <defs>
@@ -566,7 +605,12 @@ export default function Personalizador() {
                       key={l.id}
                       transform={layerTransform(l)}
                       onPointerDown={(e) => startDrag(e, 'move', l)}
-                      style={{ cursor: 'move' }}
+                      onKeyDown={(e) => nudge(e, l)}
+                      onFocus={() => setSelectedId(l.id)}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={l.type === 'image' ? `Logo ${l.name}. Flechas para mover` : `Texto ${l.text}. Flechas para mover`}
+                      style={{ cursor: 'move', outline: 'none' }}
                     >
                       <LayerShape layer={l} />
                       {/* área de toque invisible para textos e imágenes con transparencia */}
@@ -612,6 +656,8 @@ export default function Personalizador() {
                       strokeWidth={1.5}
                       vectorEffect="non-scaling-stroke"
                       style={{ cursor: 'grab' }}
+                      role="button"
+                      aria-label="Girar"
                       onPointerDown={(e) => startDrag(e, 'rotate', selected)}
                     />
                     {/* escalar */}
@@ -625,6 +671,8 @@ export default function Personalizador() {
                       strokeWidth={1.5}
                       vectorEffect="non-scaling-stroke"
                       style={{ cursor: 'nwse-resize' }}
+                      role="button"
+                      aria-label="Cambiar tamaño"
                       onPointerDown={(e) => startDrag(e, 'scale', selected)}
                     />
                   </g>
@@ -647,7 +695,7 @@ export default function Personalizador() {
                 {(Object.keys(GARMENTS) as GarmentId[]).map((g) => (
                   <button
                     key={g}
-                    onClick={() => setGarment(g)}
+                    onClick={() => changeGarment(g)}
                     className={`text-left p-3 border transition-colors ${
                       garment === g ? 'border-zeus-red bg-zeus-red/10' : 'border-zinc-800 hover:border-zinc-600'
                     }`}

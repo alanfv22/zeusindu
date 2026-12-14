@@ -223,8 +223,8 @@ export function GarmentShading({
       </defs>
       <path d={body} fill={`url(#${gid})`} />
       {/* pliegues */}
-      <path d="M190 520 Q215 560 205 610" fill="none" stroke="#000" strokeOpacity={0.05} strokeWidth={6} strokeLinecap="round" />
-      <path d="M410 500 Q392 548 400 606" fill="none" stroke="#000" strokeOpacity={0.045} strokeWidth={6} strokeLinecap="round" />
+      <path d="M190 520 Q215 560 205 610" fill="none" stroke="#000" strokeOpacity={0.03} strokeWidth={6} strokeLinecap="round" />
+      <path d="M410 500 Q392 548 400 606" fill="none" stroke="#000" strokeOpacity={0.028} strokeWidth={6} strokeLinecap="round" />
     </g>
   )
 }
